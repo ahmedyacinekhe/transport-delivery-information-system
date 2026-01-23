@@ -13,10 +13,11 @@ from .views import (
     FactureListView,FactureCreateView,FactureDeleteView,FactureUpdateView,
     trackingListView , TrackingCreateView,TrackingDeleteView,TrackingUpdateView ,
     IncidentDeleteView,IncidentCreateView,IncidentListView,IncidentUpdateView , 
-    ReclamationCreateView , ReclamationDeleteView , ReclamationListView , ReclamationUpdateView
+    ReclamationCreateView , ReclamationDeleteView , ReclamationListView , ReclamationUpdateView , DashboardView
 )
 
 urlpatterns = [
+    path('', DashboardView.as_view(), name='home'),
     path('clients/', ClientListView.as_view(), name='client-list'),
     
     path('clients/add/', ClientCreateView.as_view(), name='client-create'),
@@ -108,6 +109,10 @@ urlpatterns = [
     path('reclamations/add/', ReclamationCreateView.as_view(), name='reclamation-create'),
     path('reclamations/<int:pk>/update/', ReclamationUpdateView.as_view(), name='reclamation-update'),
     path('reclamations/<int:pk>/delete/', ReclamationDeleteView.as_view(), name='reclamation-delete'),
+
+#==================================================
+#==================================================
+    path('dashboard/', DashboardView.as_view(), name='dashboard'),
 
 
 ]

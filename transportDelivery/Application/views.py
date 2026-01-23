@@ -2,7 +2,11 @@ from django.shortcuts import render
 from django.urls import reverse_lazy
 from .models import Client , Chauffeur , Vehicule , Destination ,Type_service , Tarification , Tournee , Expedition , Reclamation , Facture, Incident , Tracking
 from .forms import ClientForm ,ChauffeurForm , VehiculeForm , DestinationForm , TypeServiceForm ,TarificationForm , TourneeForm , ExpeditionForm , factureForm ,incidentForm,trackingForm , reclamationForm
-from django.views.generic import ListView , DetailView , CreateView , UpdateView ,DeleteView
+from django.views.generic import ListView , DetailView , CreateView , UpdateView ,DeleteView, TemplateView
+from django.db.models import Count, Sum
+from django.db.models.functions import TruncMonth
+from django.utils import timezone
+from datetime import timedelta
 
 
 
@@ -311,5 +315,78 @@ class ReclamationDeleteView(DeleteView):
     success_url = reverse_lazy('reclamation-list')
 
 
+class DashboardView(TemplateView):
+    template_name = "gestion_base/dashboard.html"
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        
+        # --- 1. Commercial Analysis (Last 12 Months) ---
+        one_year_ago = timezone.now() - timedelta(days=365)
+        
+        # Evolution of Expeditions & Turnover (Chiffre d'affaires)
+        evolution_data = Expedition.objects.filter(date_creation__gte=one_year_ago)\
+            .annotate(month=TruncMonth('date_creation'))\
+            .values('month')\
+            .annotate(
+                total_expeditions=Count('id'),
+                total_turnover=Sum('montant_total')
+            ).order_by('month')
 
+        context['months_labels'] = [data['month'].strftime('%Y-%m') for data in evolution_data]
+        context['expedition_counts'] = [data['total_expeditions'] for data in evolution_data]
+        context['turnover_data'] = [float(data['total_turnover']) for data in evolution_data]
+
+        # Top Clients (by Turnover)
+        top_clients = Expedition.objects.values('client__cl_nom', 'client__cl_prenom')\
+            .annotate(total_spent=Sum('montant_total'))\
+            .order_by('-total_spent')[:5]
+        
+        context['top_client_labels'] = [f"{c['client__cl_nom']} {c['client__cl_prenom']}" for c in top_clients]
+        context['top_client_data'] = [float(c['total_spent']) for c in top_clients]
+
+        # Most Requested Destinations
+        top_destinations = Expedition.objects.values('destination__ville')\
+            .annotate(count=Count('id'))\
+            .order_by('-count')[:5]
+        
+        context['dest_labels'] = [d['destination__ville'] for d in top_destinations]
+        context['dest_data'] = [d['count'] for d in top_destinations]
+
+        # --- 2. Operational Analysis ---
+
+        # Evolution of Tournees
+        tournee_evolution = Tournee.objects.filter(date_tournee__gte=one_year_ago)\
+            .annotate(month=TruncMonth('date_tournee'))\
+            .values('month')\
+            .annotate(count=Count('id'))\
+            .order_by('month')
+            
+        context['tournee_labels'] = [t['month'].strftime('%Y-%m') for t in tournee_evolution]
+        context['tournee_data'] = [t['count'] for t in tournee_evolution]
+
+        # Delivery Success Rate
+        statut_stats = Expedition.objects.values('statut').annotate(count=Count('id'))
+        context['statut_labels'] = [s['statut'] for s in statut_stats]
+        context['statut_data'] = [s['count'] for s in statut_stats]
+
+        # Top Chauffeurs (Most Tournees vs Incidents)
+        chauffeur_stats = Chauffeur.objects.annotate(
+            tournee_count=Count('tournee'),
+            incident_count=Count('tournee__incidents')
+        ).order_by('-tournee_count')[:5]
+
+        context['chauffeur_labels'] = [f"{c.ch_nom} {c.ch_prenom}" for c in chauffeur_stats]
+        context['chauffeur_tours'] = [c.tournee_count for c in chauffeur_stats]
+        context['chauffeur_incidents'] = [c.incident_count for c in chauffeur_stats]
+
+        # Zones with most Incidents
+        zone_incidents = Incident.objects.filter(expedition__isnull=False)\
+            .values('expedition__destination__zone_geo')\
+            .annotate(count=Count('id'))\
+            .order_by('-count')
+        
+        context['zone_labels'] = [z['expedition__destination__zone_geo'] for z in zone_incidents]
+        context['zone_data'] = [z['count'] for z in zone_incidents]
+
+        return context

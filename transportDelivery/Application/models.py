@@ -132,6 +132,7 @@ class Expedition(models.Model):
     description=models.TextField(blank=True)  
     montant_total= models.DecimalField(max_digits= 100 ,decimal_places=2 )  
     statut =models.CharField(max_length=100 , choices=ExpeditionStatut.choices , default =ExpeditionStatut.PENDING )  
+    date_creation = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"Exp {self.id} - {self.statut}"
