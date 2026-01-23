@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Véhicules List{% endblock %}
+
+{% block content %}
+    <h1 class="page-header">Véhicule Management</h1>
+    
+    <div class="action-bar">
+        <a href="{% url 'vehicule-create' %}" style="background-color: rgba(4, 143, 16, 0.945); padding: 10px; border-radius: 5px; color: white; text-decoration: none; font-size: larger;">
+            Add New Véhicule
+        </a>
+    </div>
+    
+    <div class="data-table-container">
+        {% if vehicules %}
+            <table class="data-table" border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Matricule</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vehicule in vehicules %}
+                        <tr>
+                            <td>{{ vehicule.id }}</td>
+                            <td>{{ vehicule.matricule }}</td>
+                            <td>{{ vehicule.status }}</td>
+                            <td class="action-links">
+                                <a href="{% url 'vehicule-update' pk=vehicule.pk %}" class="action-edit">Edit</a> | 
+                                <a href="{% url 'vehicule-delete' pk=vehicule.pk %}" class="action-delete">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No vehicles found in the database.</p>
+        {% endif %}
+    </div>
+
+{% endblock %}

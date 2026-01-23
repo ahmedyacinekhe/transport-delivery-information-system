@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Chauffeurs List{% endblock %}
+
+{% block content %}
+    <h1 class="page-header">Chauffeur Management</h1>
+    
+    <div class="action-bar">
+        <a href="{% url 'chauffeur-create' %}" style="background-color: rgba(4, 143, 16, 0.945); padding: 10px; border-radius: 5px; color: white; text-decoration: none; font-size: larger;">
+            Add New Chauffeur
+        </a>
+    </div>
+    
+    <div class="data-table-container">
+        {% if chauffeurs %}
+            <table class="data-table" border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom & Prénom</th>
+                        <th>Permis N°</th>
+                        <th>Disponibilité</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for chauffeur in chauffeurs %}
+                        <tr>
+                            <td>{{ chauffeur.id }}</td>
+                            <td>{{ chauffeur.ch_nom }} {{ chauffeur.ch_prenom }}</td>
+                            <td>{{ chauffeur.permis_num }}</td>
+                            <td>{% if chauffeur.disponibilité %}Oui{% else %}Non{% endif %}</td>
+                            <td class="action-links">
+                                <a href="{% url 'chauffeur-update' pk=chauffeur.pk %}" class="action-edit">Edit</a> | 
+                                <a href="{% url 'chauffeur-delete' pk=chauffeur.pk %}" class="action-delete">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No drivers found in the database.</p>
+        {% endif %}
+    </div>
+
+{% endblock %}

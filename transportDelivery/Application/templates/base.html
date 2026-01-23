@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Transport App Management{% endblock %}</title>
+    <style>
+        /* Minimal structure for consistency and positioning (pure HTML constraint) */
+        body { margin: 0; font-family: Arial, sans-serif; background-color: #f4f4f4; }
+        .navbar { background-color: #333; overflow: hidden; padding: 10px 0; }
+        .navbar a { color: white; padding: 14px 20px; text-decoration: none; float: left; border-radius: 5px;}
+        .navbar a:hover {
+            background-color: #4242426e;
+        }
+        
+        .main-container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        
+        /* Consistent structural elements for CSS hooks */
+        .page-header { border-bottom: 2px solid #ccc; padding-bottom: 10px; margin-bottom: 20px; }
+        .action-bar { margin-bottom: 20px; }
+        .data-table-container, .form-container, .delete-container { 
+            background: white; padding: 20px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+        }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th, .data-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        .form-actions { margin-top: 15px; }
+        #titreLkbir {
+            text-align: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        } 
+    </style>
+</head>
+<body>
+
+    <h1 id="titreLkbir">WASSELNI </h1>
+
+    <div class="navbar">
+        <a href="/">Home</a>
+        <a href="{% url 'client-list' %}">Clients</a>
+        <a href="{% url 'chauffeur-list' %}">Chauffeurs</a> 
+        <a href="{% url 'vehicule-list' %}">Vehicule</a>
+        <a href="{% url 'destination-list' %}">destination</a>
+        <a href="{% url 'type_service-list' %}">service type</a>
+        <a href="{%url 'tarification-list' %}">tarif</a>
+        <a href="{% url 'tournee-list' %}">tournee</a>
+        <a href="{% url 'expedition-list' %}">expedition</a>
+        <a href="{% url 'facture-list' %}">facture</a>
+        <a href="{% url 'tarification-list' %}">tarification</a>
+        <a href="{% url 'incident-list' %}">incident</a>
+        <a href="{% url 'reclamation-list' %}">reclamation</a>
+        </div>
+
+    <div class="main-container">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <footer style="text-align: center; border-top: solid 1px;">
+        <strong>made by :</strong>
+        <ul style="list-style: none;">
+            <li>raouf benedine</li>
+            <li>yacine ahmed</li>
+            <li>feriel</li>
+            <li>ilham</li>
+        </ul>
+    </footer>
+</body>
+</html>

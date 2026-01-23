@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Tariff List{% endblock %}
+
+{% block content %}
+    <h1 class="page-header">Tariff Management (Pricing)</h1>
+    
+    <div class="action-bar">
+        <a href="{% url 'tarification-create' %}" style="background-color: rgba(4, 143, 16, 0.945); padding: 10px; border-radius: 5px; color: white; text-decoration: none; font-size: larger;">
+            Add New Tariff
+        </a>
+    </div>
+    
+    <div class="data-table-container">
+        {% if tarifications %}
+            <table class="data-table" border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Service Type</th>
+                        <th>Tarif per Kg (DH)</th>
+                        <th>Tarif per m³ (DH)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tarif in tarifications %}
+                        <tr>
+                            <td>{{ tarif.id }}</td>
+                            <td>{{ tarif.Type_service.service_nom }}</td>
+                            <td>{{ tarif.tarif_poids }}</td>
+                            <td>{{ tarif.tarif_volume }}</td>
+                            <td class="action-links">
+                                <a href="{% url 'tarification-update' pk=tarif.pk %}" class="action-edit">Edit</a> | 
+                                <a href="{% url 'tarification-delete' pk=tarif.pk %}" class="action-delete">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No tariffs found in the database.</p>
+        {% endif %}
+    </div>
+
+{% endblock %}

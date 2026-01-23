@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Expéditions List{% endblock %}
+
+{% block content %}
+    <h1 class="page-header">Gestion des Expéditions (Shipments)</h1>
+    
+    <div class="action-bar">
+        <a href="{% url 'expedition-create' %}" style="background-color: rgba(4, 143, 16, 0.945); padding: 10px; border-radius: 5px; color: white; text-decoration: none; font-size: larger;">
+            Add New Expédition
+        </a>
+    </div>
+    
+    <div class="data-table-container">
+        {% if expeditions %}
+            <table class="data-table" border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Client</th>
+                        <th>Destination</th>
+                        <th>Service</th>
+                        <th>Tournée (Route)</th>
+                        <th>Poids/Volume</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expedition in expeditions %}
+                        <tr>
+                            <td>{{ expedition.id }}</td>
+                            <td>{{ expedition.client.cl_nom }} {{ expedition.client.cl_prenom }}</td>
+                            <td>{{ expedition.destination.ville }} ({{ expedition.destination.pays }})</td>
+                            <td>{{ expedition.type_service.service_nom|default:"N/A" }}</td>
+                            <td>{{ expedition.tournee.id|default:"Unassigned" }}</td>
+                            <td>{{ expedition.exp_poids }}kg / {{ expedition.exp_volume }}m³</td>
+                            <td>{{ expedition.montant_total }} DH</td>
+                            <td>{{ expedition.statut }}</td>
+                            <td class="action-links">
+                                <a href="{% url 'expedition-update' pk=expedition.pk %}" class="action-edit">Edit</a> | 
+                                <a href="{% url 'expedition-delete' pk=expedition.pk %}" class="action-delete">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No expeditions found in the database.</p>
+        {% endif %}
+    </div>
+
+{% endblock %}

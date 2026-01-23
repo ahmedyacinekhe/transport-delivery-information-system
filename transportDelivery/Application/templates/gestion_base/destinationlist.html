@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Destinations List{% endblock %}
+
+{% block content %}
+    <h1 class="page-header">Destination Management</h1>
+    
+    <div class="action-bar">
+        <a href="{% url 'destination-create' %}" style="background-color: rgba(4, 143, 16, 0.945); padding: 10px; border-radius: 5px; color: white; text-decoration: none; font-size: larger;">
+            Add New Destination
+        </a>
+    </div>
+    
+    <div class="data-table-container">
+        {% if destinations %}
+            <table class="data-table" border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Ville</th>
+                        <th>Pays</th>
+                        <th>Code Postal</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for destination in destinations %}
+                        <tr>
+                            <td>{{ destination.id }}</td>
+                            <td>{{ destination.ville }}</td>
+                            <td>{{ destination.pays }}</td>
+                            <td>{{ destination.code_postal }}</td>
+                            <td class="action-links">
+                                <a href="{% url 'destination-update' pk=destination.pk %}" class="action-edit">Edit</a> | 
+                                <a href="{% url 'destination-delete' pk=destination.pk %}" class="action-delete">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No destinations found in the database.</p>
+        {% endif %}
+    </div>
+
+{% endblock %}

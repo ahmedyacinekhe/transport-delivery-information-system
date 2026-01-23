@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Tracking Form{% endblock %}
+{% block content %}
+    <h1 class="page-header">{% if form.instance.pk %}Edit Tracking Point{% else %}Add Tracking Point{% endif %}</h1>
+    <div class="form-container">
+        <form method="post" class="crud-form">
+            {% csrf_token %} 
+            <div class="form-fields">
+                {{ form.as_p }}
+            </div>
+            <div class="form-actions">
+                <button type="submit" style="padding: 10px 15px; background-color: green; color: white; border: none; cursor: pointer;">Save</button>
+                <a href="{% url 'tracking-list' %}" style="margin-left: 10px;">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

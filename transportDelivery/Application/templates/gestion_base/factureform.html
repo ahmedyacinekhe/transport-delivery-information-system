@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Facture Form{% endblock %}
+
+{% block content %}
+    <h1 class="page-header">{% if form.instance.pk %}Edit Facture #{{ form.instance.id }}{% else %}Add New Facture{% endif %}</h1>
+    
+    <div class="form-container">
+        <form method="post" class="crud-form">
+            {% csrf_token %} 
+            
+            <div class="form-fields">
+                {{ form.as_p }}
+            </div>
+            
+            <div class="alert-info">
+                * Note: Les montants (HT, TVA, TTC) seront calculés automatiquement par l'application après la sauvegarde, basés sur l'Expédition sélectionnée.
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" style="padding: 10px 15px; background-color: green; color: white; border: none; cursor: pointer;">Save</button>
+                <a href="{% url 'facture-list' %}" style="margin-left: 10px;">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}
