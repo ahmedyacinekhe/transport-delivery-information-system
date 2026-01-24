@@ -50,8 +50,8 @@ In this section, you'll find a list with all the registered (previously insered)
 5. Adress.
 6. Balance (the amount of money he collected through his missions).
 7. **Actions:**
-    - *Edit:* To edit the driver's information.
-    - *Delete:* To remove the driver from the database.
+    - **Edit:** To edit the driver's information.
+    - **Delete:** To remove the driver from the database.
 > **NOTE:**
 > Don't worry if you can't see any table, you just need to insert your clients.
 
