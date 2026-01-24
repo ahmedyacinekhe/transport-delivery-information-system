@@ -12,7 +12,10 @@ First, you need to login from the top bar, or filling the form:
 
 ![alt text](Screenshots/Autenticaion.png)
 
-for username, type `admin`
+for both username and password, type `admin`. This should allow you to access the system.
+Once you're logged in, you can log out any time by clicking on logout from the top bar:
+
+![alt text](Screenshots/Logout.png)
 
 ***
 # 2. INTERFACE NAVIGATION
@@ -37,7 +40,7 @@ This section is dedicated to the consolidation and analysis of data resulting fr
 ## Favorites Bar:
 At the top screen, you'll find the transport agency name. Just underneath, you can find the **favorites bar**:
 
-![alt text](Screenshots/FavoritesBar.png)
+![alt text](Screenshots/Logout.png)
 
 This section will provide quick access to the most frequently used system features *(eg; Clients, Drivers, Vehicules, etc)*. This part is customizable by the user (the transport agent) himself/herself.
 
@@ -70,14 +73,32 @@ Once you click on `Add New Client`, you'll be directed to a form:
 
 Here, you can fill your client's information. Once you finish, you can click on the `Save` button to add your client to the database, or you can `Cancel` otherwise.
 
-## Drivers:
-The same logic apply for the rest 
-## Vehicules:
-## Destinations:
-## Service Type:
-## Pricings:
-## Routes:
-## Shipments:
-## Invoices:
-## Incidents:
-## Complaints:
+The same logic apply for the rest of all the other tables.
+
+***
+
+# 2. AUTOMATIC CALCUATIONS
+## 1. Expeditions
+You can fill the expedition normally:
+
+![alt text](Screenshots/ExpeditionForm.png)
+
+Once you save your expedition, you'll find the price automatically set by the system:
+
+![alt text](Screenshots/ExpeditionPricing.png)
+
+## 2. Clients
+
+You can see the balance of any clien from the `Client` section. The balance refers to the amount of money that the client should pay:
+
+![alt text](Screenshots/ClientList.png)
+
+## 3. Factures (Billing)
+
+In the `Billing` section, you can add bills. A bill is supposed to handle the clients' paiments:
+
+![alt text](Screenshots/BillForm.png)
+
+Once, you finish inserting your bills, you can see the calculated total amounts in the bills list:
+
+![alt text](Screenshots/BillPricing.png)
