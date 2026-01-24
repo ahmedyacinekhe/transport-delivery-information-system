@@ -63,7 +63,7 @@ Once you click on `Add New Client`, you'll be directed to a form:
 
 ![alt text](Screenshots/ClientInsert.png)
 
-Here, you can fill your client's information. Once you finish, you can save from the save button, or you can cancel otherwise.
+Here, you can fill your client's information. Once you finish, you can click on the `Save` button to add your client to the database, or you can `Cancel` otherwise.
 
 ## Drivers:
 ## Vehicules:
