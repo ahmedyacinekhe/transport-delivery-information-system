@@ -3,7 +3,6 @@
 <head>
     <title>{% block title %}Transport App Management{% endblock %}</title>
     <style>
-        /* Minimal structure for consistency and positioning (pure HTML constraint) */
         body { margin: 0; font-family: Arial, sans-serif; background-color: #f4f4f4; }
         .navbar { background-color: #333; overflow: hidden; padding: 10px 0; }
         .navbar a { color: white; padding: 14px 20px; text-decoration: none; float: left; border-radius: 5px;}
@@ -13,7 +12,6 @@
         
         .main-container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
         
-        /* Consistent structural elements for CSS hooks */
         .page-header { border-bottom: 2px solid #ccc; padding-bottom: 10px; margin-bottom: 20px; }
         .action-bar { margin-bottom: 20px; }
         .data-table-container, .form-container, .delete-container { 
@@ -30,7 +28,8 @@
 </head>
 <body>
 
-    <h1 id="titreLkbir">WASSELNI </h1>
+    <h1 id="titreLkbir">WASSELLI </h1>
+    <h1 id="titreLkbir">وصللي </h1>
 
     <div class="navbar">
         <a href="/">Home</a>
@@ -39,7 +38,6 @@
         <a href="{% url 'vehicule-list' %}">Vehicule</a>
         <a href="{% url 'destination-list' %}">destination</a>
         <a href="{% url 'type_service-list' %}">service type</a>
-        <a href="{%url 'tarification-list' %}">tarif</a>
         <a href="{% url 'tournee-list' %}">tournee</a>
         <a href="{% url 'expedition-list' %}">expedition</a>
         <a href="{% url 'facture-list' %}">facture</a>
@@ -50,6 +48,19 @@
 
     <div class="main-container">
         {% block content %}
+        <div class="search-container" style="margin-bottom: 20px;">
+    <form method="get" action="{% url 'client-list' %}" style="display: flex; gap: 10px;">
+        <input type="text" name="q" placeholder="Search by name, email, or phone..." 
+               value="{{ request.GET.q }}" 
+               style="padding: 8px; width: 300px; border: 1px solid #ccc; border-radius: 4px;">
+        <button type="submit" style="padding: 8px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            Search
+        </button>
+        {% if request.GET.q %}
+            <a href="{% url 'client-list' %}" style="padding: 8px; color: red; text-decoration: none;">Clear</a>
+        {% endif %}
+    </form>
+</div>
         {% endblock %}
     </div>
 

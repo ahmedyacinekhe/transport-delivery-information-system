@@ -13,6 +13,23 @@
     
     <div class="data-table-container">
         {% if clients %}
+        <div class="search-container" style="margin-bottom: 20px;">
+            <form method="get" action="{% url 'client-list' %}" style="display: flex; gap: 10px;">
+                <input type="text" name="q" placeholder="Search by name, email, or phone..." 
+                       value="{{ request.GET.q }}" 
+                       style="padding: 8px; width: 300px; border: 1px solid #ccc; border-radius: 4px;">
+                <button type="submit" style="padding: 8px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    Search
+                </button>
+
+                <!--csv -->
+                <a href="{% url 'export-clients-csv' %}" style="padding: 10px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 5px;">
+<strong>🖨Imprimer</strong>                </a>
+                {% if request.GET.q %}
+                    <a href="{% url 'client-list' %}" style="padding: 8px; color: red; text-decoration: none;">Clear</a>
+                {% endif %}
+            </form>
+        </div>
             <table class="data-table" border="1">
                 
                 <thead>

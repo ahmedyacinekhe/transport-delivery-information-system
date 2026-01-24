@@ -7,6 +7,10 @@ from django.db.models import Count, Sum
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 from datetime import timedelta
+from django.db.models import Q 
+from django.http import HttpResponse
+import csv 
+
 
 
 
@@ -18,6 +22,174 @@ class ClientListView(ListView):
   model= Client
   template_name = 'gestion_base/Clientlist.html'
   context_object_name ='clients'
+  # la finction ta3 serach (we use the same logic for each model we wanna search in it) ; 
+  def get_queryset(self):
+        queryset = super().get_queryset()
+        query = self.request.GET.get('q') # Get the search term from the URL
+        if query:
+            # Filters by name, email, or phone (case-insensitive)
+            queryset = queryset.filter(
+                Q(cl_nom__icontains=query) | 
+                Q(cl_mail__icontains=query) | 
+                Q(cl_phone__icontains=query)
+            )
+        return queryset
+  
+
+## /////////////////////////////imprimer csv ///////////////////////////////////////////////
+def export_clients_csv(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="clients.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(['Nom', 'Email', 'Telephone', 'Adresse', 'Solde'])
+
+    clients = Client.objects.all()
+
+    for client in clients:
+        writer.writerow([client.cl_nom, client.cl_mail, client.cl_phone, client.cl_address, client.cl_solde])
+
+    return response
+
+def export_chauffeurs_csv(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="chauffeurs.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(['Nom', 'Prenom', 'Numero Permis', 'Disponible'])
+
+    chauffeurs = Chauffeur.objects.all()
+
+    for chauffeur in chauffeurs:
+        writer.writerow([
+            chauffeur.ch_nom, 
+            chauffeur.ch_prenom, 
+            chauffeur.permis_num, 
+            "Oui" if chauffeur.disponibilité else "Non"
+        ])
+
+    return response
+
+
+def export_vehicules_csv(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="vehicules.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(['Matricule', 'Statut'])
+
+    vehicules = Vehicule.objects.all()
+
+    for vehicule in vehicules:
+        writer.writerow([
+            vehicule.matricule, 
+            vehicule.get_status_display()
+        ])
+
+    return response
+
+
+def export_destinations_csv(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="destinations.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(['Ville', "|" , 'Pays', "|" , 'Zone Geographique', "|" , 'Tarif', "|" ,])
+
+    destinations = Destination.objects.all()
+
+    for destination in destinations:
+        writer.writerow([
+            destination.ville, "|" ,
+            destination.pays, "|" ,
+            destination.zone_geo, "|" ,
+            destination.tarif , "|" 
+        ])
+
+    return response
+
+
+def export_tournees_csv(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="tournees.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(['Date', 'Vehicule', 'Chauffeur', 'Kilometrage', 'Consommation'])
+
+    # .select_related permet d'optimiser la requête en récupérant les infos liées
+    tournees = Tournee.objects.select_related('vehicule', 'chauffeur').all()
+
+    for tournee in tournees:
+        writer.writerow([
+            tournee.date_tournee.strftime('%Y-%m-%d %H:%M'),
+            tournee.vehicule.matricule if tournee.vehicule else "N/A",
+            f"{tournee.chauffeur.ch_nom} {tournee.chauffeur.ch_prenom}" if tournee.chauffeur else "N/A",
+            tournee.kiometrage,
+            tournee.consommation if tournee.consommation else "0"
+        ])
+
+    return response
+
+def export_expeditions_csv(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="journal_expeditions.csv"'
+
+    writer = csv.writer(response)
+    # En-têtes incluant les informations liées
+    writer.writerow([
+        'ID', 'Date', 'Client', 'Destination', 'Service', 
+        'Poids (kg)', 'Volume (m3)', 'Montant Total', 'Statut'
+    ])
+
+    # Optimisation avec select_related pour éviter les requêtes multiples en boucle
+    expeditions = Expedition.objects.select_related(
+        'client', 'destination', 'type_service'
+    ).all()
+
+    for exp in expeditions:
+        writer.writerow([
+            exp.id,
+            exp.date_creation.strftime('%Y-%m-%d'),
+            exp.client.cl_nom,
+            f"{exp.destination.ville} ({exp.destination.pays})",
+            exp.type_service.service_nom if exp.type_service else "N/A",
+            exp.exp_poids,
+            exp.exp_volume,
+            exp.montant_total,
+            exp.get_statut_display()
+        ])
+
+    return response
+
+
+def export_factures_csv(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="liste_factures.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow([
+        'ID Facture', 'Client', 'ID Expedition', 'Date', 
+        'Montant HT', 'TVA', 'Montant TTC', 'Statut Paiement'
+    ])
+
+    # select_related('expedition__client') permet de récupérer le client lié à l'expédition en une seule requête SQL
+    factures = Facture.objects.select_related('expedition__client').all()
+
+    for f in factures:
+        writer.writerow([
+            f.id,
+            f.expedition.client.cl_nom if f.expedition else "N/A",
+            f.expedition.id if f.expedition else "N/A",
+            f.date_facture.strftime('%d/%m/%Y'),
+            f.montant_ht,
+            f.montant_tva,
+            f.montant_ttc,
+            f.get_statut_paiment_display()
+        ])
+
+    return response
+
+#///////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 class ClientCreateView(CreateView):
@@ -46,6 +218,16 @@ class ChauffeurListView(ListView):
   template_name = 'gestion_base/Chauffeurlist.html'
   context_object_name ='chauffeurs'
 
+  def get_queryset(self):
+        queryset = super().get_queryset()
+        query = self.request.GET.get('q')
+        if query:
+            queryset = queryset.filter(
+                Q(ch_nom__icontains=query) | 
+                Q(permis_num__icontains=query)
+            )
+        return queryset
+
 
 class ChauffeurCreateView(CreateView):
   model = Chauffeur
@@ -73,6 +255,26 @@ class VehiculeListView(ListView):
   template_name='gestion_base/vehiculelist.html'
   context_object_name = 'vehicules'
 
+  from django.db.models import Q # Toujours importer Q pour les filtres "OU"
+
+class VehiculeListView(ListView):
+    model = Vehicule
+    template_name = 'gestion_base/vehiculelist.html'
+    context_object_name = 'vehicules'
+
+    def get_queryset(self):
+        # 1. On récupère la liste complète (base de départ)
+        queryset = super().get_queryset()
+        
+        query = self.request.GET.get('q')
+        
+        if query:
+            queryset = queryset.filter(
+                Q(matricule__icontains=query) | Q(status__icontains=query)
+            )
+        
+        return queryset
+
 class VehiculeCreateView(CreateView):
   model = Vehicule 
   form_class = VehiculeForm
@@ -97,6 +299,17 @@ class DestinationListView(ListView):
   model=Destination
   template_name='gestion_base/destinationlist.html'
   context_object_name = 'destinations'
+
+  def get_queryset(self):
+        queryset = super().get_queryset()
+        query = self.request.GET.get('q')
+        if query:
+            queryset = queryset.filter(
+                Q(ville__icontains=query) | 
+                Q(pays__icontains=query) | 
+                Q(zone_geo__icontains=query)
+            )
+        return queryset
 
 class DestinationCreateView(CreateView):
   model = Destination 

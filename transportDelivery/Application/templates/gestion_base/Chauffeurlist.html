@@ -13,6 +13,24 @@
     
     <div class="data-table-container">
         {% if chauffeurs %}
+        <div class="search-bar" style="margin-bottom: 20px;">
+            <form method="get" action="{% url 'chauffeur-list' %}">
+                <input type="text" name="q" placeholder="Search by name or license..." 
+                       value="{{ request.GET.q }}" 
+                       style="padding: 10px; width: 250px;">
+                <button type="submit" style="padding: 10px; background-color: #28a745; color: white; border: none;">
+                    Search
+                </button>
+
+                <a href="{% url 'export-chauffeurs-csv' %}" class="btn-csv" style="padding: 10px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 5px;">
+                    <strong>🖨Imprimer</strong>
+                </a>
+                
+                {% if request.GET.q %}
+                    <a href="{% url 'chauffeur-list' %}" style="margin-left: 10px; color: red;">Clear Search</a>
+                {% endif %}
+            </form>
+        </div>
             <table class="data-table" border="1">
                 <thead>
                     <tr>

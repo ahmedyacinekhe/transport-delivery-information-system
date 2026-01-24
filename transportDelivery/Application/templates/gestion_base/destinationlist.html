@@ -13,6 +13,20 @@
     
     <div class="data-table-container">
         {% if destinations %}
+        
+        <div>
+            <form method="get" action="{% url 'destination-list' %}">
+                <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Ville, Pays ou Zone...">
+                <button type="submit">Rechercher</button>
+
+                <a href="{% url 'export-destinations-csv' %}"  style="padding: 10px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 5px;" class="btn-csv">
+                    <strong>🖨Imprimer</strong>
+                </a>
+                {% if request.GET.q %}
+                    <a href="{% url 'destination-list' %}">Réinitialiser</a>
+                {% endif %}
+            </form>
+        </div>
             <table class="data-table" border="1">
                 <thead>
                     <tr>

@@ -48,7 +48,7 @@ class Client(models.Model):
   cl_solde = models.DecimalField(max_digits=10 , decimal_places=2 ,default=0.00) 
    #had la fonction n7tajoha f ga3 les classes bch f admin dash ma tjinach les noms d'attributs chiffré :
   def __str__(self):
-    return f"{self.cl_nom} {self.cl_prenom}"
+    return f"{self.cl_nom } {self.cl_prenom} "
  
     #********************************************************************************
 

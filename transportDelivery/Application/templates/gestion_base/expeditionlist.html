@@ -13,6 +13,12 @@
     
     <div class="data-table-container">
         {% if expeditions %}
+
+        <div style="margin: 10px 0;">
+            <a href="{% url 'export-expeditions-csv' %}" class="btn" style="padding: 10px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 5px;">
+                <strong>🖨Imprimer</strong>
+        </div>
+
             <table class="data-table" border="1">
                 <thead>
                     <tr>
