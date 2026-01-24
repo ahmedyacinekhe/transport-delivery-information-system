@@ -171,18 +171,19 @@ def export_factures_csv(request):
 
     writer = csv.writer(response)
     writer.writerow([
-        'ID Facture', 'Client', 'ID Expedition', 'Date', 
+        'ID Facture', 'Client', 'IDs Expeditions', 'Date', 
         'Montant HT', 'TVA', 'Montant TTC', 'Statut Paiement'
     ])
 
-    # select_related('expedition__client') permet de récupérer le client lié à l'expédition en une seule requête SQL
-    factures = Facture.objects.select_related('expedition__client').all()
+    factures = Facture.objects.prefetch_related('expedition').select_related('client').all()
 
     for f in factures:
+        expedition_ids = ', '.join([str(exp.id) for exp in f.expedition.all()])
+        
         writer.writerow([
             f.id,
-            f.expedition.client.cl_nom if f.expedition else "N/A",
-            f.expedition.id if f.expedition else "N/A",
+            f.client.cl_nom,
+            expedition_ids if expedition_ids else "N/A",
             f.date_facture.strftime('%d/%m/%Y'),
             f.montant_ht,
             f.montant_tva,
@@ -191,7 +192,6 @@ def export_factures_csv(request):
         ])
 
     return response
-
 #///////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 

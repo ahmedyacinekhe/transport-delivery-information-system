@@ -1,4 +1,5 @@
 from django.db import models
+from decimal import Decimal
 
 # Create your models here.
 from django.db import models
@@ -16,6 +17,7 @@ class ExpeditionStatut(models.TextChoices):
 class PaiementStatut(models.TextChoices):
     PENDING = 'pending', 'Pending'
     PAID = 'paid', 'Paid'
+    PARTIAL = 'partial', 'Partiellement payé'
     RETARD = 'retard', 'Retard'
 
 class VehiculeStatut(models.TextChoices):
@@ -48,7 +50,13 @@ class Client(models.Model):
   cl_solde = models.DecimalField(max_digits=10 , decimal_places=2 ,default=0.00) 
    #had la fonction n7tajoha f ga3 les classes bch f admin dash ma tjinach les noms d'attributs chiffré :
   def __str__(self):
-    return f"{self.cl_nom } {self.cl_prenom} "
+    return f"{self.cl_nom} {self.cl_prenom}"
+  def get_solde_actuel(self):  
+        """Calcule le solde en temps réel (somme de tous les restes à payer)"""
+        solde = Decimal('0.00')
+        for facture in self.factures.all():
+            solde += facture.reste_a_payer()
+        return solde
  
     #********************************************************************************
 
@@ -77,7 +85,7 @@ class Destination(models.Model):
   ville = models.CharField(max_length=50)  
   pays =models.CharField(max_length=50)  
   zone_geo = models.CharField(max_length=100)  
-  tarif = models.DecimalField(max_digits=10 ,  decimal_places=2) 
+  tarif_base = models.DecimalField(max_digits=10,decimal_places=2,default=Decimal('0.00'))
 
   def __str__(self):
     return f"{self.ville} {self.pays}"
@@ -94,12 +102,13 @@ class Type_service(models.Model):
 
 
 class Tarification(models.Model) :
-  Type_service = models.ForeignKey(Type_service,on_delete = models.CASCADE , related_name="tarifications")
+  destination = models.ForeignKey(Destination, on_delete=models.CASCADE, related_name="tarifications")
+  type_service = models.ForeignKey(Type_service,on_delete = models.CASCADE , related_name="tarifications")
   tarif_poids =models.DecimalField(max_digits=10, decimal_places=2)  
   tarif_volume= models.DecimalField(max_digits=10, decimal_places=2) 
 
   def __str__(self):
-    return f"{self.tarif_poids} {self.tarif_volume}"
+    return f"{self.destination.ville} - {self.type_service.nom} : {self.tarif_poids} / {self.tarif_volume}"
   
 
 #********************************************************************************
@@ -124,37 +133,115 @@ class Expedition(models.Model):
 
     type_service = models.ForeignKey(Type_service , on_delete=models.SET_NULL , null=True)  #corrspond
 
-    tournee = models.ForeignKey(Tournee ,on_delete=models.SET_NULL ,null=True , related_name='expeditons' ) #transporter
+    tournee = models.ForeignKey(Tournee ,on_delete=models.SET_NULL ,null=True , related_name='expeditions' ) #transporter
 
     
     exp_poids =models.FloatField()  
     exp_volume = models.FloatField()  
     description=models.TextField(blank=True)  
-    montant_total= models.DecimalField(max_digits= 100 ,decimal_places=2 )  
+    montant_total= models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'), editable=False, blank=True) 
     statut =models.CharField(max_length=100 , choices=ExpeditionStatut.choices , default =ExpeditionStatut.PENDING )  
     date_creation = models.DateTimeField(auto_now_add=True)
+    def calcul_montant_total(self):
+        tarif_base = self.destination.tarif_base
 
+        
+        tarification = Tarification.objects.filter(
+            destination=self.destination,
+            type_service=self.type_service
+        ).first()  # renvoie None si rien trouvé
+
+        if tarification:
+            tarif_poids = tarification.tarif_poids
+            tarif_volume = tarification.tarif_volume
+        else:
+            tarif_poids = Decimal('0.00')
+            tarif_volume = Decimal('0.00')
+
+        self.montant_total = tarif_base + (Decimal(self.exp_poids) * tarif_poids) + (Decimal(self.exp_volume) * tarif_volume)
+    def save(self, *args, **kwargs):
+        """Avant de sauvegarder, recalculer automatiquement le montant total."""
+        self.calcul_montant_total()
+        super().save(*args, **kwargs)
     def __str__(self):
         return f"Exp {self.id} - {self.statut}"
      
 #********************************************************************************
 
 class Facture(models.Model):
+    client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name='factures')
+    expedition = models.ManyToManyField(Expedition, related_name="facture")
+    date_facture = models.DateField(auto_now=True) 
+    montant_ht = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    montant_tva = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)  
+    montant_ttc = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    montant_paye = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)  
+    statut_paiment = models.CharField(max_length=20, choices=PaiementStatut.choices, default=PaiementStatut.PENDING)
+   
+    def save(self, *args, **kwargs):
+        """Sauvegarde et calcule automatiquement les montants"""
+        super().save(*args, **kwargs)
+        # Calcule seulement si des expéditions sont associées
+        if self.expedition.exists():
+            self.calcul_montant_ht()
+    
+    def calcul_montant_ht(self): 
+        total_ht = Decimal('0.00')
+        for exp in self.expedition.all():
+            total_ht += exp.montant_total
+        montant_tva = total_ht * Decimal('0.19')
+        montant_ttc = total_ht + montant_tva
 
-  expedition = models.ForeignKey(Expedition , on_delete=models.CASCADE , related_name="facture") #couvre
+        self.montant_ht = total_ht
+        self.montant_tva = montant_tva
+        self.montant_ttc = montant_ttc
+        self.update_statut_paiement()
+        # ⚠️ Utilise update au lieu de save pour éviter une boucle infinie
+        Facture.objects.filter(pk=self.pk).update(
+            montant_ht=total_ht,
+            montant_tva=montant_tva,
+            montant_ttc=montant_ttc
+        )
+        return total_ht
+    
+    def reste_a_payer(self):
+        return self.montant_ttc - self.montant_paye
+ 
+    def update_statut_paiement(self):  
+        """Met à jour le statut de paiement"""
+        reste = self.reste_a_payer()
+        
+        if reste <= 0 and self.montant_paye > 0:
+            self.statut_paiment = PaiementStatut.PAID
+        elif self.montant_paye > 0:
+            self.statut_paiment = PaiementStatut.PARTIAL
+        else:
+            self.statut_paiment = PaiementStatut.PENDING
+        self.recalculer_solde_client()
 
-  date_facture = models.DateField(auto_now=True) 
+    def recalculer_solde_client(self):
+       solde_total = Decimal('0.00')
+       for facture in self.client.factures.all():
+         reste = facture.reste_a_payer()
+         solde_total += reste  
+    
+       self.client.cl_solde = solde_total
+       self.client.save()
+       
+    def delete(self, *args, **kwargs):  
+        """Recalcule le solde du client après suppression"""
+        client = self.client
+        super().delete(*args, **kwargs)
+        
+        solde_total = Decimal('0.00')
+        for facture in client.factures.all():
+            solde_total += facture.reste_a_payer()
+        
+        client.cl_solde = solde_total
+        client.save()
 
-  montant_ht = models.DecimalField(max_digits=10 , decimal_places=2 , default= 0.00)
-
-  montant_tva = models.DecimalField(max_digits=10 , decimal_places=2 , default= 0.00)  
-
-  montant_ttc= models.DecimalField(max_digits=10 , decimal_places=2 , default= 0.00)
-
-  statut_paiment = models.CharField(max_length=20 , choices=PaiementStatut.choices , default=PaiementStatut.PENDING)
-
-  def __str__(self):
-        return f"Facture {self.id} for Exp {self.expedition.id}"
+    def __str__(self):
+        return f"Facture {self.id} - {self.client}"
 #********************************************************************************
 
 

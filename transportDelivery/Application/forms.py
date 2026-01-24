@@ -44,7 +44,7 @@ class VehiculeForm(forms.ModelForm):
 class DestinationForm(forms.ModelForm):
   class Meta:
     model = Destination
-    fields = ['ville', 'pays', 'zone_geo', 'tarif']
+    fields = ['ville', 'pays', 'zone_geo', 'tarif_base']
     labels = {
       'ville': 'City:',
       'pays': 'Country:',
@@ -67,9 +67,9 @@ class TypeServiceForm(forms.ModelForm):
 class TarificationForm(forms.ModelForm):
   class Meta:
     model = Tarification
-    fields = ['Type_service', 'tarif_poids', 'tarif_volume']
+    fields = ['destination','type_service', 'tarif_poids', 'tarif_volume']
     labels = {
-      'Type_service': 'Type of Service:',
+      'type_service': 'Type of Service:',
       'tarif_poids': 'Tariff by Weight:',
       'tarif_volume': 'Tariff by Volume:',
     }
@@ -89,7 +89,7 @@ class TourneeForm(forms.ModelForm):
 class ExpeditionForm(forms.ModelForm):
   class Meta:
     model = Expedition
-    fields = ['client', 'destination', 'type_service', 'tournee', 'exp_poids', 'exp_volume', 'description', 'montant_total', 'statut']
+    fields = ['client', 'destination', 'type_service', 'tournee', 'exp_poids', 'exp_volume', 'description', 'statut']
     labels = {
       'client': 'Client:',
       'destination': 'Destination:',
@@ -98,7 +98,6 @@ class ExpeditionForm(forms.ModelForm):
       'exp_poids': 'Weight (kg):',
       'exp_volume': 'Volume (m³):',
       'description': 'Description:',
-      'montant_total': 'Total Amount:',
       'statut': 'Status:',
     }
     widgets = {
@@ -109,12 +108,14 @@ class ExpeditionForm(forms.ModelForm):
 class factureForm(forms.ModelForm):
   class Meta:
     model = Facture
-    fields = ['expedition' ,'statut_paiment']
+    fields = ['client', 'expedition' ,'statut_paiment','montant_paye']
     labels = {
+      'client': 'Client:',
       'expedition': 'Expedition:',
-      
+      'montant_paye': 'Montant Payé:',
       'statut_paiment': 'Payment Status:',
     }
+
 
 
 class trackingForm(forms.ModelForm):
@@ -158,9 +159,6 @@ class reclamationForm(forms.ModelForm):
     widgets = {
         'nature_reclamation': forms.Textarea(attrs={'rows': 4})
     }
-
-
-
 
 
 
