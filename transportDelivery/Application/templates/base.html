@@ -29,14 +29,18 @@
         <a href="{% url 'dashboard' %}">🏠 Dashboard</a>
 
         {% if user.is_authenticated %}
-            <a href="{% url 'client-list' %}">Clients</a>
-            <a href="{% url 'chauffeur-list' %}">Chauffeurs</a> 
-            <a href="{% url 'vehicule-list' %}">Vehicules</a>
-            <a href="{% url 'destination-list' %}">Destinations</a>
-            <a href="{% url 'tournee-list' %}">Tournées</a>
-            <a href="{% url 'expedition-list' %}">Expéditions</a>
-            <a href="{% url 'facture-list' %}">Factures</a>
-            <a href="{% url 'tarification-list' %}">Tarifs</a>
+                <a href="{% url 'client-list' %}">Clients</a>
+                <a href="{% url 'chauffeur-list' %}">Chauffeurs</a> 
+                <a href="{% url 'vehicule-list' %}">Vehicules</a>
+                <a href="{% url 'destination-list' %}">Destinations</a>
+                <a href="{% url 'tournee-list' %}">Tournées</a>
+                <a href="{% url 'expedition-list' %}">Expéditions</a>
+                <a href="{% url 'facture-list' %}">Factures</a>
+                <a href="{% url 'tarification-list' %}">Tarifs</a>
+                <a href="{% url 'type_service-list' %}">Services</a>
+                <a href="{%url 'tracking-list'%}">tracking</a>
+                <a href="{%url 'incident-list'%}">incident</a>
+                <a href="{% url 'type_service-list'%}">type de serivice</a>
             
             <div style="margin-left: auto; display: flex; align-items: center; padding-right: 20px;">
                 <span style="color: #f1c40f; margin-right: 10px;">👤 {{ user.username }}</span>

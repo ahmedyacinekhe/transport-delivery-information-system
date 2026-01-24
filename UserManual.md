@@ -8,6 +8,11 @@ This system was created for educational purpose, it has not been hosted by any c
 Please find in the github repository the [README](https://github.com/ahmedyacinekhe/transport-delivery-information-system/blob/main/README.md) file for more information.
 
 ## Authentication:
+First, you need to login from the top bar, or filling the form:
+
+![alt text](Screenshots/Autenticaion.png)
+
+for username, type `admin`
 
 ***
 # 2. INTERFACE NAVIGATION
@@ -66,6 +71,7 @@ Once you click on `Add New Client`, you'll be directed to a form:
 Here, you can fill your client's information. Once you finish, you can click on the `Save` button to add your client to the database, or you can `Cancel` otherwise.
 
 ## Drivers:
+The same logic apply for the rest 
 ## Vehicules:
 ## Destinations:
 ## Service Type:

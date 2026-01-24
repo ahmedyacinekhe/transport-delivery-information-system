@@ -39,6 +39,17 @@ class ReclamationEtat(models.TextChoices):
     #-----------------------------------------------------------
 #ndefiniw acteurs 
 
+#===============================================================
+
+class TrackingStatut(models.TextChoices):
+    COLLECTE = 'collecte', 'Colis Collecté'
+    ENTREPOT = 'entrepot', 'Arrivé à l\'entrepôt'
+    EN_ROUTE = 'en_route', 'En cours de livraison'
+    LIVRE = 'livre', 'Livré'
+    RETOUR = 'retour', 'Retour à l\'expéditeur'
+
+#===============================================================
+
 
 
 class Client(models.Model):
@@ -245,15 +256,20 @@ class Facture(models.Model):
 #********************************************************************************
 
 
-class Tracking (models.Model):
-  expedition = models.ForeignKey(Expedition, on_delete=models.CASCADE, related_name='tracking_points')
-  date_tracking = models.DateTimeField(auto_now=True)  
-  statut_tracking = models.CharField(max_length=100)  
-  lieu_tracking = models.CharField(max_length=200)  
-  commentaire=models.TextField(blank=True , null=True)
+class Tracking(models.Model):
+    expedition = models.ForeignKey(Expedition, on_delete=models.CASCADE, related_name='tracking_points')
+    date_tracking = models.DateTimeField(auto_now=True)
+    # Utilisation de l'Enum ici
+    statut_tracking = models.CharField(
+        max_length=20, 
+        choices=TrackingStatut.choices, 
+        default=TrackingStatut.COLLECTE
+    )
+    lieu_tracking = models.CharField(max_length=200)
+    commentaire = models.TextField(blank=True, null=True)
  
-  def __str__(self):
-        return f"Track {self.id} - {self.lieu_tracking}" 
+    def str(self):
+        return f"Track {self.id} - {self.lieu_tracking}"
 
 #********************************************************************************
 
