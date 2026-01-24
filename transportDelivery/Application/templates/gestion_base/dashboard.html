@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de Bord{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<h1 class="page-header">Tableau de Bord & Analyse</h1>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;">
+
+    <!-- Commercial Analysis -->
+    <div style="flex: 1 1 45%; min-width: 400px; border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
+        <h3 style="text-align: center;">Évolution des Expéditions (12 mois)</h3>
+        <canvas id="expeditionChart"></canvas>
+    </div>
+
+    <div style="flex: 1 1 45%; min-width: 400px; border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
+        <h3 style="text-align: center;">Chiffre d'Affaires (12 mois)</h3>
+        <canvas id="turnoverChart"></canvas>
+    </div>
+
+    <div style="flex: 1 1 30%; min-width: 300px; border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
+        <h3 style="text-align: center;">Top 5 Clients (Valeur)</h3>
+        <canvas id="clientChart"></canvas>
+    </div>
+
+    <div style="flex: 1 1 30%; min-width: 300px; border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
+        <h3 style="text-align: center;">Destinations les plus sollicitées</h3>
+        <canvas id="destChart"></canvas>
+    </div>
+
+    <!-- Operational Analysis -->
+    <div style="flex: 1 1 30%; min-width: 300px; border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
+        <h3 style="text-align: center;">Statut des Livraisons</h3>
+        <canvas id="statusChart"></canvas>
+    </div>
+
+    <div style="flex: 1 1 45%; min-width: 400px; border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
+        <h3 style="text-align: center;">Performance Chauffeurs (Tournées vs Incidents)</h3>
+        <canvas id="chauffeurChart"></canvas>
+    </div>
+
+    <div style="flex: 1 1 45%; min-width: 400px; border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
+        <h3 style="text-align: center;">Incidents par Zone Géographique</h3>
+        <canvas id="zoneChart"></canvas>
+    </div>
+
+</div>
+
+<script>
+    // Helper to parse template data safely
+    const parseData = (data) => JSON.parse(data.replace(/&#x27;/g, '"'));
+
+    // 1. Expedition Evolution
+    new Chart(document.getElementById('expeditionChart'), {
+        type: 'line',
+        data: {
+            labels: {{ months_labels|safe }},
+            datasets: [{
+                label: 'Nombre d\'expéditions',
+                data: {{ expedition_counts|safe }},
+                borderColor: 'blue',
+                fill: false
+            }]
+        }
+    });
+
+    // 2. Turnover Evolution
+    new Chart(document.getElementById('turnoverChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ months_labels|safe }},
+            datasets: [{
+                label: 'Chiffre d\'Affaires (DH)',
+                data: {{ turnover_data|safe }},
+                backgroundColor: 'green'
+            }]
+        }
+    });
+
+    // 3. Top Clients
+    new Chart(document.getElementById('clientChart'), {
+        type: 'pie',
+        data: {
+            labels: {{ top_client_labels|safe }},
+            datasets: [{
+                data: {{ top_client_data|safe }},
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF']
+            }]
+        }
+    });
+
+    // 4. Top Destinations
+    new Chart(document.getElementById('destChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ dest_labels|safe }},
+            datasets: [{
+                data: {{ dest_data|safe }},
+                backgroundColor: ['#FF9F40', '#FF6384', '#4BC0C0', '#FFCD56', '#36A2EB']
+            }]
+        }
+    });
+
+    // 5. Delivery Status
+    new Chart(document.getElementById('statusChart'), {
+        type: 'pie',
+        data: {
+            labels: {{ statut_labels|safe }},
+            datasets: [{
+                data: {{ statut_data|safe }},
+                backgroundColor: ['#FFCE56', '#36A2EB', '#4BC0C0', '#FF6384']
+            }]
+        }
+    });
+
+    // 6. Chauffeur Performance
+    new Chart(document.getElementById('chauffeurChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ chauffeur_labels|safe }},
+            datasets: [
+                {
+                    label: 'Tournées Effectuées',
+                    data: {{ chauffeur_tours|safe }},
+                    backgroundColor: 'blue'
+                },
+                {
+                    label: 'Incidents',
+                    data: {{ chauffeur_incidents|safe }},
+                    backgroundColor: 'red'
+                }
+            ]
+        },
+        options: {
+            scales: {
+                x: { stacked: false },
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // 7. Zones Incidents
+    new Chart(document.getElementById('zoneChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ zone_labels|safe }},
+            datasets: [{
+                label: 'Nombre d\'incidents',
+                data: {{ zone_data|safe }},
+                backgroundColor: 'orange'
+            }]
+        },
+        options: {
+            indexAxis: 'y', // Horizontal bar chart
+        }
+    });
+</script>
+{% endblock %}

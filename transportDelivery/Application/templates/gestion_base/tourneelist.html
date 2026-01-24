@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Tournées List{% endblock %}
+
+{% block content %}
+    <h1 class="page-header">Gestion des Tournées (Routes)</h1>
+    
+    <div class="action-bar">
+        <a href="{% url 'tournee-create' %}" style="background-color: rgba(4, 143, 16, 0.945); padding: 10px; border-radius: 5px; color: white; text-decoration: none; font-size: larger;">
+            Add New Tournée
+        </a>
+
+        
+    </div>
+    
+    <div class="data-table-container">
+        {% if tournees %}
+        <a href="{% url 'export-tournees-csv' %}"  style="padding: 10px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 5px;" class="btn-csv">
+            <strong>🖨Imprimer</strong>
+        </a>
+        
+
+            <table class="data-table" border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date de Tournée</th>
+                        <th>Véhicule</th>
+                        <th>Chauffeur</th>
+                        <th>Kilométrage (km)</th>
+                        <th>Consommation (L)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tournee in tournees %}
+                        <tr>
+                            <td>{{ tournee.id }}</td>
+                            <td>{{ tournee.date_tournee|date:"Y-m-d H:i" }}</td>
+                            <td>{{ tournee.vehicule.matricule|default:"N/A" }}</td> 
+                            <td>{{ tournee.chauffeur.ch_nom|default:"N/A" }} {{ tournee.chauffeur.ch_prenom|default:"" }}</td>
+                            <td>{{ tournee.kiometrage }}</td>
+                            <td>{{ tournee.consommation|default:"-" }}</td>
+                            <td class="action-links">
+                                <a href="{% url 'tournee-update' pk=tournee.pk %}" class="action-edit">Edit</a> | 
+                                <a href="{% url 'tournee-delete' pk=tournee.pk %}" class="action-delete">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No tournées found in the database.</p>
+        {% endif %}
+    </div>
+
+{% endblock %}

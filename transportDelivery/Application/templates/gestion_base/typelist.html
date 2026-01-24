@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Services List{% endblock %}
+
+{% block content %}
+    <h1 class="page-header">Service Type Management</h1>
+    
+    <div class="action-bar">
+        <a href="{% url 'type_service-create' %}" style="background-color: rgba(4, 143, 16, 0.945); padding: 10px; border-radius: 5px; color: white; text-decoration: none; font-size: larger;">
+            Add New Service
+        </a>
+    </div>
+    
+    <div class="data-table-container">
+        {% if type_services %} 
+            <table class="data-table" border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom du Service</th>
+                        <th>parametre</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for service in type_services %}
+                        <tr>
+                            <td>{{ service.id }}</td>
+                            <td>{{ service.service_nom }}</td>
+                            <td>{{ service.parametre }}</td>
+                            <td class="action-links">
+                                <a href="{% url 'type_service-update' pk=service.pk %}" class="action-edit">Edit</a> | 
+                                <a href="{% url 'type_service-delete' pk=service.pk %}" class="action-delete">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No service types found in the database.</p>
+        {% endif %}
+    </div>
+
+{% endblock %}

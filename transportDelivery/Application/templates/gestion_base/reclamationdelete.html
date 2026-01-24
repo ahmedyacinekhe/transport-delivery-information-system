@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Delete Réclamation{% endblock %}
+
+{% block content %}
+    <h1 class="page-header">Confirmation de Suppression</h1>
+    
+    <div class="delete-container">
+        <p>Êtes-vous sûr de vouloir supprimer cette Réclamation ?</p>
+        <strong>Nature: {{ object.nature_reclamation }} (Expédition: #{{ object.expedition.id }})</strong>
+        
+        <form method="post" class="delete-form">
+            {% csrf_token %}
+            <div class="form-actions">
+                <button type="submit" style="background-color: red; color: white; padding: 10px 15px; border: none; cursor: pointer;">Oui, Supprimer</button>
+                <a href="{% url 'reclamation-list' %}" style="margin-left: 10px;">Non, Annuler</a>
+            </div>
+        </form>
+    </div>
+
+{% endblock %}

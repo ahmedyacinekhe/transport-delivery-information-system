@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Delete{% endblock %}
+
+{% block content %}
+    <h1 class="page-header">Confirm Tariff Deletion</h1>
+    
+    <div class="delete-container">
+        <p>Are you sure you want to delete the tariff for service <strong>{{ object.Type_service.service_nom }}</strong> (Poids: {{ object.tarif_poids }})?</p>
+        
+        <form method="post" class="delete-form">
+            {% csrf_token %}
+            <div class="form-actions">
+                <button type="submit" style="background-color: red; color: white; padding: 10px 15px; border: none; cursor: pointer;">Yes, delete</button>
+                <a href="{% url 'tarification-list' %}" style="margin-left: 10px;">No, go back</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Véhicules List{% endblock %}
+
+{% block content %}
+    <h1 class="page-header">Véhicule Management</h1>
+    
+    <div class="action-bar">
+        <a href="{% url 'vehicule-create' %}" style="background-color: rgba(4, 143, 16, 0.945); padding: 10px; border-radius: 5px; color: white; text-decoration: none; font-size: larger;">
+            Add New Véhicule
+        </a>
+    </div>
+    
+    <div class="data-table-container">
+        {% if vehicules %}
+        <div style="margin-bottom: 20px; background: #f4f4f4; padding: 15px; border-radius: 8px;">
+            <form method="get" action="{% url 'vehicule-list' %}">
+                <input type="text" name="q" placeholder="Rechercher par matricule ou statut..." 
+                       value="{{ request.GET.q }}" 
+                       style="padding: 10px; width: 300px; border: 1px solid #ddd;">
+                       
+                <button type="submit" style="padding: 10px 20px; background-color: #3498db; color: white; border: none; cursor: pointer;">
+                    Rechercher
+                </button>
+
+                <a href="{% url 'export-vehicules-csv' %}" style="padding: 10px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 5px;"   class="btn-csv">
+                    <strong>🖨Imprimer</strong>
+                </a>
+        
+                {% if request.GET.q %}
+                    <a href="{% url 'vehicule-list' %}" style="margin-left: 10px; color: #e74c3c;">Effacer</a>
+                {% endif %}
+            </form>
+        </div>
+            <table class="data-table" border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Matricule</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vehicule in vehicules %}
+                        <tr>
+                            <td>{{ vehicule.id }}</td>
+                            <td>{{ vehicule.matricule }}</td>
+                            <td>{{ vehicule.status }}</td>
+                            <td class="action-links">
+                                <a href="{% url 'vehicule-update' pk=vehicule.pk %}" class="action-edit">Edit</a> | 
+                                <a href="{% url 'vehicule-delete' pk=vehicule.pk %}" class="action-delete">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No vehicles found in the database.</p>
+        {% endif %}
+    </div>
+
+{% endblock %}

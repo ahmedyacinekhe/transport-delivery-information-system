@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Factures List{% endblock %}
+
+{% block content %}
+    <h1 class="page-header">Gestion des Factures</h1>
+    
+    <div class="action-bar">
+        <a href="{% url 'facture-create' %}" style="background-color: rgba(4, 143, 16, 0.945); padding: 10px; border-radius: 5px; color: white; text-decoration: none; font-size: larger;">
+            Add New Facture
+        </a>
+    </div>
+    
+    <div class="data-table-container">
+        {% if factures %}
+
+        <a href="{% url 'export-factures-csv' %}" class="btn" style="padding: 10px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 5px ; ">
+            <strong>🖨Imprimer</strong>
+        </a>
+            <table class="data-table" border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Expédition ID</th>
+                        <th>Client</th>
+                        <th>Date Facture</th>
+                        <th>Montant HT</th>
+                        <th>Montant TTC</th>
+                        <th>Statut Paiement</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for facture in factures %}
+                        <tr>
+                            <td>{{ facture.id }}</td>
+                            <td>{{ facture.expedition.id }}</td>
+                            <td>{{ facture.expedition.client.cl_nom }}</td>
+                            <td>{{ facture.date_facture|date:"Y-m-d" }}</td>
+                            <td>{{ facture.montant_ht }} DH</td>
+                            <td>{{ facture.montant_ttc }} DH</td>
+                            <td>{{ facture.statut_paiment }}</td>
+                            <td class="action-links">
+                                <a href="{% url 'facture-update' pk=facture.pk %}" class="action-edit">Edit</a> | 
+                                <a href="{% url 'facture-delete' pk=facture.pk %}" class="action-delete">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No factures found in the database.</p>
+        {% endif %}
+    </div>
+
+{% endblock %}

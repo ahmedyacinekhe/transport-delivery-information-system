@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Incidents List{% endblock %}
+{% block content %}
+    <h1 class="page-header">Gestion des Incidents</h1>
+    <div class="action-bar">
+        <a href="{% url 'incident-create' %}" style="background-color: rgba(4, 143, 16, 0.945); padding: 10px; border-radius: 5px; color: white; text-decoration: none; font-size: larger;">
+            Declare New Incident
+        </a>
+    </div>
+    <div class="data-table-container">
+        {% if incidents %}
+            <table class="data-table" border="1">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Expédition</th>
+                        <th>Tournée</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for incident in incidents %}
+                        <tr>
+                            <td>{{ incident.id }}</td>
+                            <td>{{ incident.get_type_inc_display }}</td>
+                            <td>{{ incident.date_inc|date:"Y-m-d H:i" }}</td>
+                            <td>{% if incident.expedition %}#{{ incident.expedition.id }}{% else %}N/A{% endif %}</td>
+                            <td>{% if incident.tournee %}#{{ incident.tournee.id }}{% else %}N/A{% endif %}</td>
+                            <td>{{ incident.description_inc|truncatechars:50 }}</td>
+                            <td class="action-links">
+                                <a href="{% url 'incident-update' pk=incident.pk %}" class="action-edit">Edit</a> | 
+                                <a href="{% url 'incident-delete' pk=incident.pk %}" class="action-delete">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No incidents recorded.</p>
+        {% endif %}
+    </div>
+{% endblock %}
