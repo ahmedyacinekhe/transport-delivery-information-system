@@ -1,6 +1,7 @@
 # Application/urls.py
 
 from django.urls import path
+from django.contrib.auth import views as auth_views
 from .views import (
     ClientListView,  ClientCreateView, ClientUpdateView, ClientDeleteView , 
     ChauffeurCreateView , ChauffeurListView , ChauffeurDeleteView ,ChauffeurUpdateView , 
@@ -19,6 +20,9 @@ from .views import (
 )
 
 urlpatterns = [
+  #log in and log out shit 
+    path('login/', auth_views.LoginView.as_view(template_name='registration/login.html'), name='login'),
+    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('', DashboardView.as_view(), name='home'),
     path('clients/', ClientListView.as_view(), name='client-list'),
     # csv links
