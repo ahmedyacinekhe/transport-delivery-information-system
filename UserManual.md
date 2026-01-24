@@ -58,12 +58,12 @@ In this section, you'll find a list with all the registered (previously insered)
 ![alt text](Screenshots/ClientList.png)
 
 ### Insersion
-    You can see a green button saying `Add New Client`, click on it if you want to insert new data.
-    Once you click on `Add New Client`, you'll be directed to a form:
+You can see a green button saying `Add New Client`, click on it if you want to insert new data.
+Once you click on `Add New Client`, you'll be directed to a form:
 
 ![alt text](Screenshots/ClientInsert.png)
 
-    Here, you can fill your client's information. Once you finish, you can save from the save button, or you can cancel otherwise.
+Here, you can fill your client's information. Once you finish, you can save from the save button, or you can cancel otherwise.
 
 ## Drivers:
 ## Vehicules:
