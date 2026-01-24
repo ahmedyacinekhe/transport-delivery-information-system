@@ -43,15 +43,15 @@ Use the **Favorites Bar** to access each of the sections below, by clicking on t
 ## Clients:
 ### Tables
 In this section, you'll find a list with all the registered (previously insered) Clients. In a table, every client is defined by his:
-        1. ID (an identification number).
-        2. Full Name (including his first name and last name).
-        3. Email address.
-        4. Phone number.
-        5. Adress.
-        6. Balance (the amount of money he collected through his missions).
-        7. **Actions:**
-            - *Edit:* To edit the driver's information.
-            - *Delete:* To remove the driver from the database.
+1. ID (an identification number).
+2. Full Name (including his first name and last name).
+3. Email address.
+4. Phone number.
+5. Adress.
+6. Balance (the amount of money he collected through his missions).
+7. **Actions:**
+- *Edit:* To edit the driver's information.
+- *Delete:* To remove the driver from the database.
 > **NOTE:**
 > Don't worry if you can't see any table, you just need to insert your clients.
 
