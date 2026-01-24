@@ -73,7 +73,7 @@ Once you click on `Add New Client`, you'll be directed to a form:
 
 Here, you can fill your client's information. Once you finish, you can click on the `Save` button to add your client to the database, or you can `Cancel` otherwise.
 
-The same logic apply for the rest of all the other tables.
+The same logic applies for the rest of all the other tables.
 
 ***
 
