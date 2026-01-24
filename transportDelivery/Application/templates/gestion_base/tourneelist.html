@@ -9,10 +9,17 @@
         <a href="{% url 'tournee-create' %}" style="background-color: rgba(4, 143, 16, 0.945); padding: 10px; border-radius: 5px; color: white; text-decoration: none; font-size: larger;">
             Add New Tournée
         </a>
+
+        
     </div>
     
     <div class="data-table-container">
         {% if tournees %}
+        <a href="{% url 'export-tournees-csv' %}"  style="padding: 10px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 5px;" class="btn-csv">
+            <strong>🖨Imprimer</strong>
+        </a>
+        
+
             <table class="data-table" border="1">
                 <thead>
                     <tr>

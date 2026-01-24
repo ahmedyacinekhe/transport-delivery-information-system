@@ -1,6 +1,7 @@
 # Application/urls.py
 
 from django.urls import path
+from django.contrib.auth import views as auth_views
 from .views import (
     ClientListView,  ClientCreateView, ClientUpdateView, ClientDeleteView , 
     ChauffeurCreateView , ChauffeurListView , ChauffeurDeleteView ,ChauffeurUpdateView , 
@@ -13,13 +14,25 @@ from .views import (
     FactureListView,FactureCreateView,FactureDeleteView,FactureUpdateView,
     trackingListView , TrackingCreateView,TrackingDeleteView,TrackingUpdateView ,
     IncidentDeleteView,IncidentCreateView,IncidentListView,IncidentUpdateView , 
-    ReclamationCreateView , ReclamationDeleteView , ReclamationListView , ReclamationUpdateView , DashboardView
+    ReclamationCreateView , ReclamationDeleteView , ReclamationListView , ReclamationUpdateView , DashboardView , export_chauffeurs_csv , export_vehicules_csv , export_destinations_csv , export_tournees_csv , export_expeditions_csv , export_factures_csv , 
+    
+    export_clients_csv
 )
 
 urlpatterns = [
+  #log in and log out shit 
+    path('login/', auth_views.LoginView.as_view(template_name='registration/login.html'), name='login'),
+    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('', DashboardView.as_view(), name='home'),
     path('clients/', ClientListView.as_view(), name='client-list'),
-    
+    # csv links
+    path('clients/export/csv/', export_clients_csv, name='export-clients-csv'),
+    path('chauffeurs/export/csv/', export_chauffeurs_csv, name='export-chauffeurs-csv'),
+    path('vehicules/export/csv/', export_vehicules_csv, name='export-vehicules-csv'),
+    path('destinations/export/csv/', export_destinations_csv,   name='export-destinations-csv'),
+    path('factures/export/csv/', export_factures_csv, name='export-factures-csv'),
+    path('tournees/export/csv/', export_tournees_csv, name='export-tournees-csv'),
+    path('expeditions/export/csv/', export_expeditions_csv, name='export-expeditions-csv'),
     path('clients/add/', ClientCreateView.as_view(), name='client-create'),
     
     path('clients/<int:pk>/update/', ClientUpdateView.as_view(), name='client-update'),

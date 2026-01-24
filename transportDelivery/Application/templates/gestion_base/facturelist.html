@@ -13,6 +13,10 @@
     
     <div class="data-table-container">
         {% if factures %}
+
+        <a href="{% url 'export-factures-csv' %}" class="btn" style="padding: 10px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 5px ; ">
+            <strong>🖨Imprimer</strong>
+        </a>
             <table class="data-table" border="1">
                 <thead>
                     <tr>
